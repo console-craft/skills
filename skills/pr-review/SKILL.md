@@ -320,13 +320,25 @@ Do not disguise stylistic preferences or optional improvements as findings.
 
 # Follow-up Reviews
 
-Keep lightweight local review state under `.git/pr-review/`. Never commit it.
+Keep lightweight local review state in `pr-review/` under Git's common directory. This preserves existing `.git/pr-review/` state from ordinary checkouts and shares it across worktrees of the same repository. Never commit it.
+
+Resolve the state directory from the checkout being reviewed before accessing any state:
+
+```sh
+unset review_state_dir
+if git_common_dir=$(git rev-parse --path-format=absolute --git-common-dir) &&
+   [ -d "$git_common_dir" ]; then
+    review_state_dir="$git_common_dir/pr-review"
+fi
+```
+
+If resolution fails, proceed without persistent state. Use the same resolved directory for lookup and update, and quote it and all derived file paths in shell operations (for example, `mkdir -p -- "$review_state_dir"` before saving).
 
 Before reviewing, determine the current branch or equivalent local review identity and look for existing review state. If state exists, read and apply [follow-up-reviews.md](follow-up-reviews.md) before continuing. If none exists, perform an initial review.
 
 Store only the review identity, last reviewed commit SHA, and unresolved finding gates and summaries. Do not store full ticket contents, full diffs, model reasoning, or unrelated project information.
 
-After every review, update the state to the current HEAD and unresolved findings.
+After every review, if the state directory was resolved, update the state to the current HEAD and unresolved findings.
 
 ---
 
