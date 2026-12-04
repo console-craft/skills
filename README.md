@@ -10,7 +10,7 @@ Personal skills, commands, and instructions for coding agents. The setup below u
 - [`bro`](skills/bro/SKILL.md) — explicitly invoked clarification of the previous response in plain, actionable language.
 - [`clarify-intent`](skills/clarify-intent/SKILL.md) — surfaces consequential ambiguity before planning or implementation.
 - [`codebase-explanations`](skills/codebase-explanations/SKILL.md) — consistent templates for systems, locations, behavior, differences, and decisions.
-- [`patch-t3code`](skills/patch-t3code/SKILL.md) — **opt-in** workflow for checking stable T3 Code releases and building the customized Gruvcraft desktop app. The separate Gruvcraft theme JSON is not bundled.
+- [`patch-t3code`](skills/patch-t3code/SKILL.md) — **opt-in** workflow for checking stable T3 Code releases and building the customized Gruvcraft desktop app. The [Gruvcraft theme JSON](https://github.com/console-craft/dotfiles/blob/main/common/appearance/t3code-gruvcraft.json) lives in the separate dotfiles checkout.
 - [`pr-review`](skills/pr-review/SKILL.md) — explicitly invoked PR review through intent, architecture, and correctness gates.
 - [`remote-browser`](skills/remote-browser/SKILL.md) — opens a remote development app in your local browser using SSH forwarding, including separate API and hot-reload ports.
 - [`visual-changes`](skills/visual-changes/SKILL.md) — interactive browser walkthroughs of PRs, branches, commits, and local diffs using a bundled HTML viewer.

@@ -9,7 +9,7 @@
 | 2 | [Gruvcraft terminal](0002-gruvcraft-terminal.patch) | Exact custom ANSI colors 0–15 in each appearance. Do not change the terminal theme's default text, background, selection or cursor. |
 | 3 | [Local macOS signing](0003-gruvcraft-mac-signing.patch) | Ad-hoc sign the whole local app bundle without enabling hardened runtime. Apply for a local macOS target if upstream still skips the bundle seal; do not change developer-signed builds. |
 
-Use the root [Gruvcraft theme file](../../../t3code-gruvcraft.json) for UI, Markdown, diff tints, and terminal default colors. No source appearance override is needed for those.
+Use the [Gruvcraft theme from the dotfiles checkout](../SKILL.md#resolve-the-gruvcraft-theme) for UI, Markdown, diff tints, and terminal default colors. No source appearance override is needed for those.
 
 ## Safe replay
 

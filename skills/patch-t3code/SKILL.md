@@ -11,7 +11,30 @@ Keep the app patch small: Gruvcraft syntax for light and dark and the two termin
 
 - [Patch inventory](references/patches.md): replay, conflicts, and acceptance checks.
 - [Build and verification](references/build-and-verify.md): target, packaging, isolated launch, and the [last-verified build record](references/last-verified.md).
-- [Gruvcraft theme JSON](../../t3code-gruvcraft.json): resolve from this skill's real dotfiles directory if loaded through a symlink. Import in the disposable profile only during testing.
+
+## Resolve the Gruvcraft theme
+
+The [theme JSON](https://github.com/console-craft/dotfiles/blob/main/common/appearance/t3code-gruvcraft.json)
+lives at `common/appearance/t3code-gruvcraft.json` in the separate
+`console-craft/dotfiles` checkout. Use the supplied `dotfiles_checkout` if
+the checkouts are in different locations. For sibling checkouts, Git finds
+the real skills checkout through the installed skill symlink. Adjust the
+skill path if your harness installs it elsewhere.
+
+```sh
+if [ -z "${dotfiles_checkout:-}" ]; then
+  skills_root=$(git -C "$HOME/.agents/skills/patch-t3code" rev-parse --show-toplevel) || exit 1
+  dotfiles_checkout="$(dirname "$skills_root")/dotfiles"
+fi
+theme_json="$dotfiles_checkout/common/appearance/t3code-gruvcraft.json"
+if [ ! -f "$theme_json" ] || [ ! -r "$theme_json" ]; then
+  printf 'Cannot read the Gruvcraft theme at %s\n' "$theme_json" >&2
+  exit 1
+fi
+```
+
+If the file is missing, verify the dotfiles checkout path and revision before
+proceeding. Import the file only in the disposable profile during testing.
 
 ## Check, build, verify
 
