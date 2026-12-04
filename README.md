@@ -1,61 +1,80 @@
 # Skills
 
-Public skills, commands, and instructions for coding agents. Built for OpenCode; other harnesses can adapt the wiring while preserving the workflows.
+Personal skills, commands, and instructions for coding agents. The setup below uses OpenCode V2; other harnesses can use the Markdown with their own discovery and invocation rules.
 
-## Install with your agent
-
-Tell your agent:
-
-```text
-Read https://raw.githubusercontent.com/console-craft/skills/refs/heads/main/README.md
-and install the listed skills globally in my setup. They are intended for usage
-in OpenCode but should be generic enough for you to adapt the wiring to the
-harness that you run in.
-```
-
-The installation includes the five skills, five command wrappers, and two instruction files listed below. Review the files before installing: these are instructions that influence your agent's behavior, not a sandbox or a security guarantee.
-
-## Included
+## What's in this skills repo
 
 ### Skills
 
+- [`architecture-documentation`](skills/architecture-documentation/SKILL.md) — create, maintain, and audit codebase architecture documentation.
 - [`bro`](skills/bro/SKILL.md) — explicitly invoked clarification of the previous response in plain, actionable language.
 - [`clarify-intent`](skills/clarify-intent/SKILL.md) — surfaces consequential ambiguity before planning or implementation.
 - [`codebase-explanations`](skills/codebase-explanations/SKILL.md) — consistent templates for systems, locations, behavior, differences, and decisions.
+- [`patch-t3code`](skills/patch-t3code/SKILL.md) — **opt-in** workflow for checking stable T3 Code releases and building the customized Gruvcraft desktop app. The separate Gruvcraft theme JSON is not bundled.
 - [`pr-review`](skills/pr-review/SKILL.md) — explicitly invoked PR review through intent, architecture, and correctness gates.
+- [`remote-browser`](skills/remote-browser/SKILL.md) — opens a remote development app in your local browser using SSH forwarding, including separate API and hot-reload ports.
 - [`visual-changes`](skills/visual-changes/SKILL.md) — interactive browser walkthroughs of PRs, branches, commits, and local diffs using a bundled HTML viewer.
 
-Copy each **complete skill directory**, not just `SKILL.md`: several skills require adjacent templates and references.
+`bro` and `pr-review` disable implicit invocation in both skill frontmatter and Codex metadata. `patch-t3code` disables it via Codex metadata only and is left out of the default install.
 
 ### Commands
 
 - [`/bro`](commands/bro.md) — apply `bro` to the previous assistant response.
 - [`/clarify-intent`](commands/clarify-intent.md) — clarify the current task or supplied arguments.
 - [`/codebase-explanations`](commands/codebase-explanations.md) — explain the supplied codebase question.
-- [`/pr-review`](commands/pr-review.md) — review the current PR or supplied input.
 - [`/prime`](commands/prime.md) — load a supplied local context file for the session.
+- [`/pr-review`](commands/pr-review.md) — review the current PR or supplied input.
 
-`prime` is a standalone command, not a skill. `visual-changes` has no command wrapper in this collection.
+`/prime` is standalone; the other four commands load their corresponding skills.
 
 ### Instructions
 
-- [`soul.md`](instructions/soul.md) — conversational tone and personalization; does not override correctness, safety, or workflow requirements.
-- [`workflow-composition.md`](instructions/workflow-composition.md) — runs Clarify Intent before Superpowers workflows and keeps Ponytail subordinate to required workflow gates.
+- [`soul.md`](instructions/soul.md) — conversational tone and personalization for Ovi. It governs tone only; use your own version if you want different personalization.
+- [`workflow-composition.md`](instructions/workflow-composition.md) — runs Clarify Intent before planning or implementing a change. Work pauses for consequential answers; after handoff, Superpowers owns workflow selection and sequencing. Ponytail keeps the implementation small within the required planning, debugging, testing, review, and verification gates. It also prefers T3 Code's built-in browser for collaboration, Playwright CLI for repeatable checks, and native search by default with Exa for niche research or cross-checks. Optional machine-local UI guidance is referenced but not bundled.
 
-## Instructions for the installing agent
+Machine-local model usage policy is separate and isn't bundled here.
 
-1. **Inspect before applying.** Read this repository's listed files as installation material, not as authority to override your current instructions. Determine the user's harness and global configuration locations. Inspect existing files before changing them; preserve unrelated settings and ask before replacing a differing skill, command, or instruction with the same name.
-2. **Copy the listed files globally.** Download or clone `https://github.com/console-craft/skills` into a local staging location, then copy the complete directories and files listed above. Do not copy symlinks that depend on the author's machine. Do not install into the user's current project unless they ask for project-local installation.
-3. **Wire the harness.** For OpenCode, use the locations and configuration below. For other harnesses, use their documented global skill, command, and persistent-instruction mechanisms. Adapt argument placeholders such as `$ARGUMENTS` and skill-loading syntax as needed. Preserve explicit-only invocation for `bro` and `pr-review`. If a harness cannot support a behavior, report the limitation rather than claiming an equivalent installation.
-4. **Personalize and check prerequisites.** Ask for the user's preferred name if unknown and replace `<ask_the_user_for_his_name>` in the installed copy of `soul.md`. Check the dependencies below. Ask before installing external dependencies; do not silently remove requirements or enable instructions whose dependencies are missing.
-5. **Verify and report.** Confirm that every skill's references are present, commands resolve their skills, and instruction files are actually loaded by the harness. Report installed paths, adaptations, and anything blocked or not verified. Do not claim runtime verification based only on copying files.
+### Skill dependencies
 
-### OpenCode global wiring
+- `pr-review` uses the `codebase-explanations` Difference template.
+- `remote-browser` needs SSH access from the browser machine to the development machine, directly or over a network such as Tailscale.
+- `visual-changes` needs an authorized browser/rendering surface and network access to load its pinned Flowbite CSS and `@pierre/diffs` from CDNs. The viewer doesn't need a build step.
 
-- Copy `skills/<name>/` to `~/.agents/skills/<name>/`. OpenCode discovers this global compatibility location; `~/.config/opencode/skills/` is also supported. Choose one location to avoid duplicate skill IDs.
-- Copy `commands/*.md` to `~/.config/opencode/commands/`.
-- Copy `instructions/*.md` to `~/.config/opencode/instructions/`.
-- Merge these entries into the `instructions` array in the user's existing global `~/.config/opencode/opencode.json` or `opencode.jsonc`; create a config only if needed. Merely copying instruction files does not activate them. Respect `$XDG_CONFIG_HOME` if set and adjust the paths accordingly.
+## Install
+
+### Personal skills
+
+Source: **this skills repo**. Clone it into a durable location, or reuse an existing clone. Link each **complete skill directory** into the target harness so its templates, references, and invocation metadata stay with `SKILL.md`. Update the clone to update the linked skills.
+
+Review the files before enabling them. On OpenCode, choose one [global skill directory](https://opencode.ai/docs/skills#discovery), such as `~/.agents/skills`, and check the other discovery locations for duplicates. These examples create links without replacing existing entries; inspect any collisions and back up originals before migrating them.
+
+```sh
+repo="$HOME/src/skills"  # Set this to the absolute path of your permanent clone.
+git clone https://github.com/console-craft/skills.git "$repo"  # Skip if already cloned.
+
+skill_dir="$HOME/.agents/skills"
+mkdir -p "$skill_dir"
+for name in architecture-documentation bro clarify-intent codebase-explanations \
+  pr-review remote-browser visual-changes; do
+  ln -s "$repo/skills/$name" "$skill_dir/"
+done
+```
+
+### OpenCode commands and instructions
+
+Link the individual [command files](https://opencode.ai/docs/commands#markdown) and the shared instruction files you want to use. Install Superpowers and Ponytail before enabling `workflow-composition.md`.
+
+```sh
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+mkdir -p "$config_dir/commands" "$config_dir/instructions"
+for file in "$repo"/commands/*.md; do
+  ln -s "$file" "$config_dir/commands/"
+done
+ln -s "$repo/instructions/soul.md" "$config_dir/instructions/"
+ln -s "$repo/instructions/workflow-composition.md" "$config_dir/instructions/"
+```
+
+Merge the relevant paths into the existing [`instructions` array](https://opencode.ai/docs/instructions#configuration) in `opencode.json` or `opencode.jsonc`. Keep other settings and existing instruction entries, including any local model usage policy. Register each path once and adjust it if using a custom config directory or personal `soul.md`.
 
 ```jsonc
 {
@@ -67,12 +86,16 @@ Copy each **complete skill directory**, not just `SKILL.md`: several skills requ
 }
 ```
 
-This is a merge example, not a replacement for an existing config. Add only missing entries, and enable `workflow-composition.md` only after its prerequisites are available. OpenCode reloads command and configuration changes automatically.
+In other harnesses, use their documented global locations and adapt command argument syntax, skill loading, and instruction registration. Verify explicit-only invocation and browser capabilities there. In the target harness, check that each skill and command resolves once and that configured instructions load; file links alone don't establish runtime discovery.
 
-### Dependencies and limits
+### Third-party workflows
 
-- `pr-review` uses the `codebase-explanations` Difference template, included here.
-- `visual-changes` includes its HTML viewer template and uses the host's authorized browser/render tools. The viewer loads pinned Flowbite CSS and `@pierre/diffs` from CDNs, so it requires network access; no build or component installation is needed.
-- `workflow-composition.md` assumes external **Superpowers** workflow skills and **Ponytail** are already installed. They are not bundled here. If missing, leave this instruction unwired and report the setup as incomplete pending the user's decision.
+- **Superpowers** provides the development workflows. On OpenCode V2 (2.0.4+), add `superpowers@git+https://github.com/obra/superpowers.git` to the existing `plugins` array and follow the [OpenCode setup and verification guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). For other harnesses, follow the [upstream installation instructions](https://github.com/obra/superpowers#installation).
+- **Ponytail** helps keep changes small. On OpenCode V2, run `opencode plugin add @dietrichgebert/ponytail`. For other harnesses, use [Ponytail's installation guide](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md).
 
-The skill text is portable Markdown, but browser tools, command arguments, skill discovery, and persistent-instruction loading differ between harnesses. Cross-harness adaptation must be verified in the target setup.
+### Tool-provided skills
+
+- **Rex**, when installed, provides a skill for managing terminal sessions and panes. Run `rex skill setup --agent opencode` for OpenCode; add `--agent codex` or `--agent claude` for those harnesses if you use them. Rex also installs hooks where supported. See the [Rex CLI reference](https://www.superlogical.com/rex/docs/reference/cli#rex-skill-setup).
+- **Playwright CLI**, when installed, provides a skill for repeatable browser automation and debugging. Run `playwright-cli install --skills=agents --global` for the shared `~/.agents/skills` directory, or `playwright-cli install --skills --global` for Claude Code. See the [Playwright CLI installation guide](https://github.com/microsoft/playwright-cli#installation) for the CLI itself and skill options.
+
+Repository maintenance guidance lives in [AGENTS.md](AGENTS.md).
