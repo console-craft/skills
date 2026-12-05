@@ -1,6 +1,7 @@
 ---
 name: architecture-documentation
 description: Create, maintain, and audit codebase architecture documentation. Use when asked to document a system's architecture, update architecture docs after code changes, or check existing docs for drift. When this skill is active during development, assess whether the task affected documented architecture and make targeted updates only when needed.
+disable-model-invocation: true
 ---
 
 # Architecture documentation
