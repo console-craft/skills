@@ -10,6 +10,7 @@ Personal skills, commands, and instructions for coding agents. The setup below u
 - [`bro`](skills/bro/SKILL.md) — explicitly invoked clarification of the previous response in plain, actionable language.
 - [`clarify-intent`](skills/clarify-intent/SKILL.md) — surfaces consequential ambiguity before planning or implementation.
 - [`codebase-explanations`](skills/codebase-explanations/SKILL.md) — consistent templates for systems, locations, behavior, differences, and decisions.
+- [`doop`](skills/doop/SKILL.md) — discover the Doop CLI for collaboration on a shared design canvas.
 - [`patch-t3code`](skills/patch-t3code/SKILL.md) — **opt-in** workflow for checking stable T3 Code releases and building the customized Gruvcraft desktop app. The [Gruvcraft theme JSON](https://github.com/console-craft/dotfiles/blob/main/common/appearance/t3code-gruvcraft.json) lives in the separate dotfiles checkout.
 - [`pr-review`](skills/pr-review/SKILL.md) — explicitly invoked PR review through intent, architecture, and correctness gates.
 - [`remote-browser`](skills/remote-browser/SKILL.md) — opens a remote development app in your local browser using SSH forwarding, including separate API and hot-reload ports.
@@ -36,6 +37,7 @@ Machine-local model usage policy is separate and isn't bundled here.
 
 ### Skill dependencies
 
+- `doop` needs the [Doop CLI](https://doop.design/docs/cli).
 - `pr-review` uses the `codebase-explanations` Difference template.
 - `remote-browser` needs SSH access from the browser machine to the development machine, directly or over a network such as Tailscale.
 - `visual-changes` needs an authorized browser/rendering surface and network access to load its pinned Flowbite CSS and `@pierre/diffs` from CDNs. The viewer doesn't need a build step.
