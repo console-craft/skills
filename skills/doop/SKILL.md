@@ -5,8 +5,8 @@ description: Use when the user asks to work with Doop or collaborate with someon
 
 # Doop
 
-Run `doop guide` from the working directory and follow the guide from the installed CLI. For a server specified in the task, run `doop guide --server <origin>`. If the CLI reports an authentication error, report which server needs sign-in before proceeding. If `doop` is unavailable, report that and point to the [Doop CLI docs](https://doop.design/docs/cli).
+Identify the canvas and its server from the request or the repository’s existing `.doop/config.json`. Ask about any missing target details rather than assuming a hosted server.
 
-Use the requested Doop canvas or the repository’s existing `.doop/config.json`. If neither identifies the canvas, ask which one to use before linking or editing a canvas. Create or update `.doop/config.json` only when intentionally linking that repository to a canvas.
+Run `doop guide` from the working directory, passing `--server <origin>` to select the confirmed server. If Doop reports a missing or rejected agent key, ask the user to sign in to that server using the [Doop CLI docs](https://doop.design/docs/cli), then retry the guide. Keep credentials out of chat and commits. If `doop` is unavailable, report that and point to the same docs.
 
-This user-level skill provides discovery without `doop init` in each repository. Keep server selection scoped to the task or linked repository; leave global server and account settings alone.
+Create or update `.doop/config.json` only when intentionally linking that repository to a canvas. This user-level skill replaces per-repo discovery via `doop init`; leave global server and account settings alone.
