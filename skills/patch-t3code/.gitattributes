@@ -1,3 +1,0 @@
-# Unified patches require a space prefix on blank context lines.
-references/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
-references/*.json text eol=lf
