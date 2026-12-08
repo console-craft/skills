@@ -30,7 +30,7 @@ Personal skills, commands, and instructions for coding agents. The setup below u
 ### Instructions
 
 - [`soul.md`](instructions/soul.md) — conversational tone and personalization for Ovi. It governs tone only; use your own version if you want different personalization.
-- [`workflow-composition.md`](instructions/workflow-composition.md) — runs Clarify Intent before planning or implementing a change. Work pauses for consequential answers; after handoff, Superpowers owns workflow selection and sequencing. Ponytail keeps the implementation small within the required planning, debugging, testing, review, and verification gates. It also prefers T3 Code's built-in browser for collaboration, Playwright CLI for repeatable checks, and native search by default with Exa for niche research or cross-checks. Optional machine-local UI guidance is referenced but not bundled.
+- [`workflow-composition.md`](instructions/workflow-composition.md) — runs Clarify Intent before planning or implementing a change. Work pauses for consequential answers; after handoff, normal engineering work continues. It also prefers T3 Code's built-in browser for collaboration, Playwright CLI for repeatable checks, and native search by default with Exa for niche research or cross-checks. Optional machine-local UI guidance is referenced but not bundled.
 
 Machine-local model usage policy is separate and isn't bundled here.
 
@@ -63,7 +63,7 @@ done
 
 ### OpenCode commands and instructions
 
-Link the individual [command files](https://opencode.ai/docs/commands#markdown) and the shared instruction files you want to use. Install Superpowers and Ponytail before enabling `workflow-composition.md`.
+Link the individual [command files](https://opencode.ai/docs/commands#markdown) and the shared instruction files you want to use.
 
 ```sh
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
@@ -88,11 +88,6 @@ Merge the relevant paths into the existing [`instructions` array](https://openco
 ```
 
 In other harnesses, use their documented global locations and adapt command argument syntax, skill loading, and instruction registration. Verify explicit-only invocation and browser capabilities there. In the target harness, check that each skill and command resolves once and that configured instructions load; file links alone don't establish runtime discovery.
-
-### Third-party workflows
-
-- **Superpowers** provides the development workflows. On OpenCode V2 (2.0.4+), add `superpowers@git+https://github.com/obra/superpowers.git` to the existing `plugins` array and follow the [OpenCode setup and verification guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). For other harnesses, follow the [upstream installation instructions](https://github.com/obra/superpowers#installation).
-- **Ponytail** helps keep changes small. On OpenCode V2, run `opencode plugin add @dietrichgebert/ponytail`. For other harnesses, use [Ponytail's installation guide](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md).
 
 ### Tool-provided skills
 
