@@ -9,4 +9,6 @@ Identify the canvas and its server from the request or the repository’s existi
 
 Run `doop guide` from the working directory, passing `--server <origin>` to select the confirmed server. If Doop reports a missing or rejected agent key, ask the user to sign in to that server using the [Doop CLI docs](https://doop.design/docs/cli), then retry the guide. Keep credentials out of chat and commits. If `doop` is unavailable, report that and point to the same docs.
 
+When sharing links to a local Doop canvas, page, or frame in chat, use `127.0.0.1` as the host instead of `localhost`. Preserve the scheme, port, path, query, and fragment. Keep using the configured authenticated origin for CLI commands.
+
 Create or update `.doop/config.json` only when intentionally linking that repository to a canvas. This user-level skill replaces per-repo discovery via `doop init`; leave global server and account settings alone.
