@@ -9,7 +9,7 @@ description: Use before planning or implementing any feature, bugfix, refactor, 
 
 Clarify the few decisions that could make an otherwise good implementation solve the wrong problem.
 
-Run this before brainstorming, systematic debugging, implementation planning, or implementation.
+Run this before design, debugging, implementation planning, or implementation.
 
 The goal is not complete requirements gathering. Surface only consequential ambiguity that deserves human attention before technical design begins.
 
@@ -41,7 +41,7 @@ Do not ask about:
 
 A useful dividing line:
 
-| Clarify here | Leave to planning / brainstorming |
+| Clarify here | Leave to planning / design |
 | --- | --- |
 | What are we actually trying to accomplish? | How should we build it? |
 | What must not change? | What architecture fits? |
@@ -202,7 +202,7 @@ Stop when the remaining uncertainty is primarily:
 
 Do not keep asking questions merely because more questions are possible.
 
-The ideal result is that downstream brainstorming inherits the important intent and mostly has engineering questions left.
+The ideal result is that downstream planning inherits the important intent and mostly has engineering questions left.
 
 ## Intent Confidence
 
@@ -241,7 +241,7 @@ Priority:
 Prefer the smallest compatible change over broader cleanup.
 ```
 
-Then hand off to the normal debugging, planning, or brainstorming workflow.
+Then hand off to the normal debugging, planning, or design workflow.
 
 If no consequential ambiguity existed, a simple statement is enough:
 
@@ -280,7 +280,7 @@ No broader caching architecture has been requested.
 
 Stop.
 
-Questions about caching strategy, measurement, invalidation, dependencies, architecture, and tests belong to downstream brainstorming.
+Questions about caching strategy, measurement, invalidation, dependencies, architecture, and tests belong to downstream planning.
 
 ## Common Mistakes
 
@@ -288,7 +288,7 @@ Questions about caching strategy, measurement, invalidation, dependencies, archi
 | --- | --- |
 | Asking all four categories every time | Ask only consequential unresolved questions |
 | Turning this into requirements gathering | Stop once intent is sufficient for technical planning |
-| Asking the user technical questions | Let the agent investigate or let brainstorming decide |
+| Asking the user technical questions | Let the agent investigate or let planning decide |
 | Asking repo-answerable questions | Leave repository discovery downstream |
 | Treating a proposed solution as the requirement | Clarify the underlying outcome when uncertain |
 | Blocking whenever the user says "I don't know" | Recommend a conservative provisional default |
