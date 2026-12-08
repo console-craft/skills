@@ -11,4 +11,4 @@ Run `doop guide` from the working directory, passing `--server <origin>` to sele
 
 When sharing links to a local Doop canvas, page, or frame in chat, use `127.0.0.1` as the host instead of `localhost`. Preserve the scheme, port, path, query, and fragment. Keep using the configured authenticated origin for CLI commands.
 
-Create or update `.doop/config.json` only when intentionally linking that repository to a canvas. This user-level skill replaces per-repo discovery via `doop init`; leave global server and account settings alone.
+Create or update `.doop/config.json` only when intentionally linking that repository to a canvas. Use this user-level skill instead of per-repo discovery via `doop init`; leave global server and account settings alone.

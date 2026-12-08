@@ -1,6 +1,6 @@
 # Skills
 
-Personal skills, commands, and instructions for coding agents. The setup below uses OpenCode V2; other harnesses can use the Markdown with their own discovery and invocation rules.
+Personal skills and instructions for Claude Code and Codex.
 
 ## What's in this skills repo
 
@@ -15,24 +15,14 @@ Personal skills, commands, and instructions for coding agents. The setup below u
 - [`remote-browser`](skills/remote-browser/SKILL.md) — opens a remote development app in your local browser using SSH forwarding, including separate API and hot-reload ports.
 - [`visual-changes`](skills/visual-changes/SKILL.md) — interactive browser walkthroughs of PRs, branches, commits, and local diffs using a bundled HTML viewer.
 
-`bro` and `pr-review` disable implicit invocation in both skill frontmatter and Codex metadata.
-
-### Commands
-
-- [`/bro`](commands/bro.md) — apply `bro` to the previous assistant response.
-- [`/clarify-intent`](commands/clarify-intent.md) — clarify the current task or supplied arguments.
-- [`/codebase-explanations`](commands/codebase-explanations.md) — explain the supplied codebase question.
-- [`/prime`](commands/prime.md) — load a supplied local context file for the session.
-- [`/pr-review`](commands/pr-review.md) — review the current PR or supplied input.
-
-`/prime` is standalone; the other four commands load their corresponding skills.
+`bro` and `pr-review` disable implicit invocation in both skill frontmatter and Codex metadata (`agents/openai.yaml`). Invoke them by name, for example `/bro` in Claude Code or `$bro` in Codex.
 
 ### Instructions
 
 - [`soul.md`](instructions/soul.md) — conversational tone and personalization for Ovi. It governs tone only; use your own version if you want different personalization.
 - [`workflow-composition.md`](instructions/workflow-composition.md) — runs Clarify Intent before planning or implementing a change. Work pauses for consequential answers; after handoff, normal engineering work continues. It also prefers T3 Code's built-in browser for collaboration, Playwright CLI for repeatable checks, and native search by default with Exa for niche research or cross-checks. Optional machine-local UI guidance is referenced but not bundled.
 
-Machine-local model usage policy is separate and isn't bundled here.
+The setup also loads a model usage policy. That policy is a machine-local file you provide; it isn't part of this repo.
 
 ### Skill dependencies
 
@@ -43,55 +33,147 @@ Machine-local model usage policy is separate and isn't bundled here.
 
 ## Install
 
-### Personal skills
+Both harnesses share one hub under `~/.agents`. Skills and instructions are linked there once, and each harness reads them from the hub:
 
-Source: **this skills repo**. Clone it into a durable location, or reuse an existing clone. Link each **complete skill directory** into the target harness so its templates, references, and invocation metadata stay with `SKILL.md`. Update the clone to update the linked skills.
+```text
+~/.agents/
+  skills/<name>                     -> <repo>/skills/<name>, or a pinned third-party checkout
+  instructions/
+    soul.md                         -> <repo>/instructions/soul.md
+    workflow-composition.md         -> <repo>/instructions/workflow-composition.md
+    model-usage-policy.md           machine-local file you provide
 
-Review the files before enabling them. On OpenCode, choose one [global skill directory](https://opencode.ai/docs/skills#discovery), such as `~/.agents/skills`, and check the other discovery locations for duplicates. These examples create links without replacing existing entries; inspect any collisions and back up originals before migrating them.
+~/.claude/
+  skills/<name>                     -> ../../.agents/skills/<name>
+  rules/soul.md                     -> ~/.agents/instructions/soul.md
+  rules/workflow-composition.md     -> ~/.agents/instructions/workflow-composition.md
+  settings.json                     hooks inject model-usage-policy.md
+
+~/.codex/
+  hooks.json                        hooks inject all three instruction files
+```
+
+Codex discovers skills in `~/.agents/skills` natively. Claude Code reads `~/.claude/skills`, so each skill gets a relative link back to the hub.
+
+Review the files before enabling them. The commands below create links without replacing existing entries; inspect any collisions and back up originals before you replace them.
+
+### Shared skills
+
+Clone this repo into a durable location, or reuse an existing clone. Link each **complete skill directory** so its templates, references, and invocation metadata stay with `SKILL.md`. Update the clone to update the linked skills.
 
 ```sh
 repo="$HOME/src/skills"  # Set this to the absolute path of your permanent clone.
 git clone https://github.com/console-craft/skills.git "$repo"  # Skip if already cloned.
 
-skill_dir="$HOME/.agents/skills"
-mkdir -p "$skill_dir"
-for name in architecture-documentation bro clarify-intent codebase-explanations \
-  pr-review remote-browser visual-changes; do
-  ln -s "$repo/skills/$name" "$skill_dir/"
+mkdir -p "$HOME/.agents/skills"
+for path in "$repo"/skills/*/; do  # Or list only the skills you want.
+  ln -s "${path%/}" "$HOME/.agents/skills/"
 done
 ```
 
-### OpenCode commands and instructions
+Third-party skills use the same pattern: check them out at a pinned commit and link their skill directories into `~/.agents/skills`.
 
-Link the individual [command files](https://opencode.ai/docs/commands#markdown) and the shared instruction files you want to use.
+### Shared instructions
 
 ```sh
-config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
-mkdir -p "$config_dir/commands" "$config_dir/instructions"
-for file in "$repo"/commands/*.md; do
-  ln -s "$file" "$config_dir/commands/"
-done
-ln -s "$repo/instructions/soul.md" "$config_dir/instructions/"
-ln -s "$repo/instructions/workflow-composition.md" "$config_dir/instructions/"
+mkdir -p "$HOME/.agents/instructions"
+ln -s "$repo/instructions/soul.md" "$repo/instructions/workflow-composition.md" \
+  "$HOME/.agents/instructions/"
 ```
 
-Merge the relevant paths into the existing [`instructions` array](https://opencode.ai/docs/instructions#configuration) in `opencode.json` or `opencode.jsonc`. Keep other settings and existing instruction entries, including any local model usage policy. Register each path once and adjust it if using a custom config directory or personal `soul.md`.
+Then create `~/.agents/instructions/model-usage-policy.md` as a regular file containing your own model usage policy. Keep it out of this repo. Both harnesses expect all three files to exist.
 
-```jsonc
+To use a different `soul.md`, put your own regular file at `~/.agents/instructions/soul.md` instead of the link.
+
+### Claude Code
+
+Link every hub skill into `~/.claude/skills`, and the two shared instruction files into `~/.claude/rules`, which Claude Code loads as user-level rules:
+
+```sh
+mkdir -p "$HOME/.claude/skills" "$HOME/.claude/rules"
+for path in "$HOME"/.agents/skills/*; do
+  target="$HOME/.claude/skills/${path##*/}"
+  [ -e "$target" ] || [ -L "$target" ] || ln -s "../../.agents/skills/${path##*/}" "$target"
+done
+ln -s "$HOME/.agents/instructions/soul.md" "$HOME/.agents/instructions/workflow-composition.md" \
+  "$HOME/.claude/rules/"
+```
+
+Re-run the skill loop whenever you add a skill to `~/.agents/skills`.
+
+The model usage policy is injected by hooks, so it reaches both sessions and subagents. Merge these entries into the `hooks` object in `~/.claude/settings.json`, keeping any hooks you already have. They need `jq`.
+
+```json
 {
-  "$schema": "https://opencode.ai/config.json",
-  "instructions": [
-    "~/.config/opencode/instructions/soul.md",
-    "~/.config/opencode/instructions/workflow-composition.md"
-  ]
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq --rawfile policy \"$HOME/.agents/instructions/model-usage-policy.md\" '{hookSpecificOutput: {hookEventName: .hook_event_name, additionalContext: $policy}}'"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq --rawfile policy \"$HOME/.agents/instructions/model-usage-policy.md\" '{hookSpecificOutput: {hookEventName: .hook_event_name, additionalContext: $policy}}'"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
-In other harnesses, use their documented global locations and adapt command argument syntax, skill loading, and instruction registration. Verify explicit-only invocation and browser capabilities there. In the target harness, check that each skill and command resolves once and that configured instructions load; file links alone don't establish runtime discovery.
+### Codex
+
+Codex needs no skill links. It loads the instructions through hooks in `~/.codex/hooks.json`: SessionStart prints all three instruction files, and SubagentStart prints the model usage policy. Merge these entries with any hooks you already have:
+
+```json
+{
+  "description": "Load the shared personal and engineering instructions.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dir=\"$HOME/.agents/instructions\"; cat -- \"$dir/soul.md\" \"$dir/workflow-composition.md\" \"$dir/model-usage-policy.md\"",
+            "statusMessage": "Loading shared agent instructions"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat -- \"$HOME/.agents/instructions/model-usage-policy.md\"",
+            "statusMessage": "Loading shared model usage policy"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Codex trusts hooks by hash. Any edit to `hooks.json` changes the hash, so review and approve the hooks with `/hooks` in Codex after each edit.
+
+### Verify
+
+In each harness, check that every skill resolves exactly once, with no duplicates from other discovery locations, and that the instructions and policy load in sessions and subagents. File links alone don't establish runtime discovery. Confirm that `bro` and `pr-review` only run when invoked explicitly.
 
 ### Tool-provided skills
 
-- **Rex**, when installed, provides a skill for managing terminal sessions and panes. Run `rex skill setup --agent opencode` for OpenCode; add `--agent codex` or `--agent claude` for those harnesses if you use them. Rex also installs hooks where supported. See the [Rex CLI reference](https://www.superlogical.com/rex/docs/reference/cli#rex-skill-setup).
-- **Playwright CLI**, when installed, provides a skill for repeatable browser automation and debugging. Run `playwright-cli install --skills=agents --global` for the shared `~/.agents/skills` directory, or `playwright-cli install --skills --global` for Claude Code. See the [Playwright CLI installation guide](https://github.com/microsoft/playwright-cli#installation) for the CLI itself and skill options.
+- **Rex**, when installed, provides a skill for managing terminal sessions and panes. Run `rex skill setup --agent claude` and `rex skill setup --agent codex`. Rex also installs hooks where supported. See the [Rex CLI reference](https://www.superlogical.com/rex/docs/reference/cli#rex-skill-setup).
+- **Playwright CLI**, when installed, provides a skill for repeatable browser automation and debugging. Run `playwright-cli install --skills=agents --global` to install it into `~/.agents/skills`, then re-run the Claude Code skill loop. See the [Playwright CLI installation guide](https://github.com/microsoft/playwright-cli#installation) for the CLI itself and skill options.
 
 Repository maintenance guidance lives in [AGENTS.md](AGENTS.md).
